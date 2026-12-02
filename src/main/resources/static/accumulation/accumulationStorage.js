@@ -5,7 +5,7 @@ class AccumulationStorage extends Storage {
                     items: [
                         {
                             id: "item-1",
-                            name: "ISK",
+                            name: "Neues Item",
                             icon: "",
                             durationMin: 60,
                             sampleEveryMin: 5,
