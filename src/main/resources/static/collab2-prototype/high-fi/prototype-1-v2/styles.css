@@ -55,6 +55,21 @@ body {
     padding: 18px;
     background: var(--surface-raised);
     border-radius: 10px;
+    isolation: isolate;
+    overflow: hidden;
+}
+
+.current-item::before {
+    position: absolute;
+    z-index: -1;
+    top: 50%;
+    left: 50%;
+    width: 180px;
+    height: 180px;
+    transform: translate(-50%, -50%);
+    background: url("../shared/assets/chicken-icon.png") center / contain no-repeat;
+    content: "";
+    opacity: 0.22;
 }
 
 .eyebrow,
@@ -67,6 +82,13 @@ body {
 }
 
 .eyebrow { color: var(--text-muted); }
+
+.current-item .eyebrow,
+.current-item h1,
+.current-item .item-order,
+.current-item .run-state {
+    z-index: 1;
+}
 
 .current-item h1 {
     position: absolute;

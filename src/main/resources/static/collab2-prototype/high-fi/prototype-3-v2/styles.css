@@ -83,6 +83,15 @@ body {
     color: #af7c4b;
     font-size: 17px;
     font-weight: 700;
+    overflow: hidden;
+    padding: 0;
+}
+
+.item-monogram img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
 }
 
 .timing-row { display: flex; justify-content: space-between; margin: 7px 0 9px; color: var(--muted); font-size: 11px; line-height: 19px; font-variant-numeric: tabular-nums; }
