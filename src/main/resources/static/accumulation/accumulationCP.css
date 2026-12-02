@@ -139,3 +139,40 @@ input:focus { outline: none; border-color: var(--copper); }
     border: none;
     font-size: 16px;
 }
+
+h4 { font-size: 18px; font-weight: 600; margin: 0px; }
+
+.muted { color: var(--muted); font-size: 13px; }
+
+.top {
+    display: flex;
+    gap: 16px;
+}
+.top .control { flex: 2; }
+.top .viewers { flex: 1; }
+
+.row-line {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 16px;
+}
+.right { text-align: right; }
+
+.label-line {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+}
+
+.buttons {
+    display: flex;
+    gap: 8px;
+    margin-top: 20px;
+}
+
+.sim {
+    display: block;
+    margin: 12px 0px 8px 0px;
+}
+.sim input { width: auto; }
