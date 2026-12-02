@@ -8,6 +8,8 @@ Die gestalteten Prototypen liegen in eigenen Unterordnern. Jeder Prototyp hat zw
 - `prototype-1-v2/styles.css` – Gestaltung nach dem Figma-Prototyp
 - `shared/accumulation.js` – gemeinsame Berechnung für Zuschauerwerte, Zeit, Samples und Akkumulation
 - `shared/widget2-state.js` – gemeinsame Übertragung der aktuellen Werte an Widget 2
+- `shared/eve-tactical.css` – aktuell aktive, zurückhaltende EVE-inspirierte Gestaltung für alle sechs Widgets
+- `shared/eve-ui.css` – vorherige, stärker leuchtende Variante; bleibt als Alternative erhalten
 - `prototype-1-v2/widget1-view.js` – zeigt die gemeinsamen Werte im Balken-Design von Prototype 1
 - `prototype-2-v2/widget1-aktuelles-item.html` – Widget 1 mit Zeitfortschritt als Kreis
 - `prototype-2-v2/widget2-item-uebersicht.html` – Widget 2 mit vier Item-Kreisen
