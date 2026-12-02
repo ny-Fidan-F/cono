@@ -5,10 +5,18 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Widget 2 · Items als Kreise · Prototype 2 V2</title>
     <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="../shared/eve-tactical.css?v=10">
+    <link rel="stylesheet" href="eve-overrides.css?v=3">
     <script src="../shared/widget2-state.js" defer></script>
 </head>
 <body>
-    <main class="widget widget--overview" id="widget2" aria-label="Widget 2: Item-Übersicht als Kreise" data-prototype-id="prototype2v2" data-widget-width="330" data-widget-height="300">
+    <main class="widget widget--layered widget--overview" id="widget2" aria-label="Widget 2: Item-Übersicht als Kreise" data-prototype-id="prototype2v2" data-widget-width="330" data-widget-height="300">
+        <div class="trace-layer" aria-hidden="true">
+            <span class="circuit-trace circuit-trace--p2w2"></span>
+            <span class="circuit-trace circuit-trace--circles-bottom"></span>
+            <span class="circuit-trace circuit-trace--circle-header"></span>
+            <span class="circuit-trace circuit-trace--circle-inlet"></span>
+        </div>
         <header class="overview-header">
             <h1>Item-Übersicht</h1>
             <span>4 Items</span>
