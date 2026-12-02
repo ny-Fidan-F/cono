@@ -4,7 +4,8 @@ let storage;
 function storageChanged() {
     const items = storage.data.items;
     $("#status").text("Status: " + storage.data.run.status);
-
+    $("#simEnabled").prop("checked", storage.data.simulation.enabled);
+    $("#simViewers").val(storage.data.simulation.viewerCount);
     $("#items").empty();
 
     items.forEach((item) => {
@@ -115,6 +116,13 @@ function reset() {
     backend.pushStorage();
 }
 
+function currentViewers() {
+    if (storage.data.simulation.enabled) {
+        return storage.data.simulation.viewerCount;
+    }
+    return storage.data.run.lastViewerCount;
+}
+
 $(() => {
     storage = new AccumulationStorage(storageChanged);
     backend = new Backend(undefined, storage);
@@ -122,4 +130,13 @@ $(() => {
     $("#start").click(start);
     $("#pause").click(pause);
     $("#reset").click(reset);
+    $("#simEnabled").on("change", () => {
+        storage.data.simulation.enabled = $("#simEnabled").prop("checked");
+        backend.pushStorage();
+    });
+
+    $("#simViewers").on("change", () => {
+        storage.data.simulation.viewerCount = Number($("#simViewers").val());
+        backend.pushStorage();
+    });
 });
