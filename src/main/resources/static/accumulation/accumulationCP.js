@@ -8,8 +8,11 @@ function storageChanged() {
     $("#simViewers").val(storage.data.simulation.viewerCount);
     $("#items").empty();
 
-    items.forEach((item) => {
+    items.forEach((item, index) => {
         const row = $("<tr>");
+        if (index === storage.data.run.currentIndex && storage.data.run.status !== "stopped") {
+            row.addClass("active");
+        }
         const nameInput = $("<input>").addClass("name").val(item.name);
         nameInput.on("change", () => {
             item.name = nameInput.val();
@@ -52,6 +55,8 @@ function storageChanged() {
         });
         row.append($("<td>").append(viewerDivisorInput));
 
+        row.append($("<td>").addClass("value").text(amountOf(item).toFixed(2)));
+
         const del = $("<button>").addClass("delete").text("✕");
         del.on("click", () => {
             if (!confirm("Item \"" + item.name + "\" wirklich löschen?")) return;
@@ -62,6 +67,105 @@ function storageChanged() {
 
         $("#items").append(row);
     });
+
+    showLive();
+}
+
+function amountOf(item) {
+    const amount = storage.data.run.amounts[item.id];
+    if (amount === undefined) {
+        return item.startAmount;
+    }
+    return amount;
+}
+
+function elapsedMs() {
+    const run = storage.data.run;
+    if (run.itemStartedAt === null) return 0;
+    let end = Date.now();
+    if (run.status === "paused") end = run.pausedAt;
+    return end - run.itemStartedAt - run.pausedTotalMs;
+}
+
+function tick() {
+    const run = storage.data.run;
+    if (run.status !== "running") {
+        showLive();
+        return;
+    }
+
+    const item = storage.data.items[run.currentIndex];
+    if (!item) {
+        run.status = "finished";
+        backend.pushStorage();
+        return;
+    }
+
+    let changed = false;
+
+    if (run.amounts[item.id] === undefined) {
+        run.amounts[item.id] = item.startAmount;
+        changed = true;
+    }
+
+    const sampleMs = item.sampleEveryMin * 60000;
+    const durationMs = item.durationMin * 60000;
+    const passedMs = Math.min(elapsedMs(), durationMs);
+    const samplesDue = Math.floor(passedMs / sampleMs);
+
+    while (run.samplesDone < samplesDue) {
+        const viewers = currentViewers();
+        run.amounts[item.id] = run.amounts[item.id] + item.baseRate * (1 + viewers / item.viewerDivisor);
+        run.samplesDone++;
+        changed = true;
+    }
+
+    if (elapsedMs() >= durationMs) {
+        run.currentIndex++;
+        run.itemStartedAt = Date.now();
+        run.pausedTotalMs = 0;
+        run.samplesDone = 0;
+        if (run.currentIndex >= storage.data.items.length) {
+            run.status = "finished";
+        }
+        changed = true;
+    }
+
+    if (changed) {
+        backend.pushStorage();
+    } else {
+        showLive();
+    }
+}
+
+function minutesText(ms) {
+    const totalSeconds = Math.floor(ms / 1000);
+    const min = Math.floor(totalSeconds / 60);
+    const sec = String(totalSeconds % 60).padStart(2, "0");
+    return min + ":" + sec;
+}
+
+function showLive() {
+    const run = storage.data.run;
+    const item = storage.data.items[run.currentIndex];
+
+    $("#status").text("Status: " + run.status);
+    $("#viewerNow").text(currentViewers());
+
+    if (!item || run.status === "stopped") {
+        $("#currentName").text(item ? item.name : "–");
+        $("#currentAmount").text(item ? amountOf(item).toFixed(2) : "0");
+        $("#timeText").text("");
+        $("#timeBar").css("width", "0%");
+        return;
+    }
+
+    const durationMs = item.durationMin * 60000;
+    const passed = Math.min(elapsedMs(), durationMs);
+    $("#currentName").text(item.name);
+    $("#currentAmount").text(amountOf(item).toFixed(2));
+    $("#timeText").text(minutesText(passed) + " / " + item.durationMin + " min");
+    $("#timeBar").css("width", (passed / durationMs * 100) + "%");
 }
 
 function addItem() {
@@ -139,4 +243,6 @@ $(() => {
         storage.data.simulation.viewerCount = Number($("#simViewers").val());
         backend.pushStorage();
     });
+
+    setInterval(tick, 1000);
 });
