@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <link href="accumulationCP.css" rel="stylesheet">
     <title>Accumulation Dashboard</title>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link href="/webjars/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    <link href="accumulationCP.css" rel="stylesheet">
     <script src="/webjars/sockjs-client/sockjs.min.js"></script>
     <script src="/webjars/stomp-websocket/stomp.min.js"></script>
     <script src="/webjars/jquery/jquery.min.js"></script>
@@ -13,26 +13,57 @@
     <script src="accumulationStorage.js"></script>
     <script src="accumulationCP.js"></script>
 </head>
-<body class="p-3">
+<body>
     <h3>Accumulation Dashboard</h3>
-    <button id="addItem" class="btn btn-secondary">+ Item</button>
-    <table class="table">
-        <thead>
-            <tr><th>Name</th><th>Dauer (Min)</th><th>Sample alle (Min)</th><th>Startmenge</th><th>Grundrate</th><th>Teiler</th><th></th></tr>
-        </thead>
-        <tbody id="items"></tbody>
-    </table>
-    <div class="mb-3">
-        <button id="start" class="btn btn-start">Start</button>
-        <button id="pause" class="btn">Pause</button>
-        <button id="reset" class="btn btn-reset">Zurücksetzen</button>
-        <span id="status"></span>
+
+    <div class="top">
+        <div class="panel control">
+            <div class="row-line">
+                <div>
+                    <div class="label">Aktuelles Item</div>
+                    <div class="big-number" id="currentName">–</div>
+                    <div class="muted" id="status"></div>
+                </div>
+                <div class="right">
+                    <div class="label">Angesammelt</div>
+                    <div class="big-number copper" id="currentAmount">0</div>
+                </div>
+            </div>
+
+            <div class="label-line">
+                <span class="label">Item-Dauer</span>
+                <span class="muted" id="timeText"></span>
+            </div>
+            <div class="bar"><div class="bar-fill" id="timeBar"></div></div>
+
+            <div class="buttons">
+                <button id="start" class="btn btn-start">Start</button>
+                <button id="pause" class="btn">Pause</button>
+                <button id="reset" class="btn btn-reset">Zurücksetzen</button>
+            </div>
+        </div>
+
+        <div class="panel viewers">
+            <div class="label">Zuschauer &amp; Simulation</div>
+            <div class="big-number sage" id="viewerNow">0</div>
+            <label class="sim">
+                <input type="checkbox" id="simEnabled"> Simulation
+            </label>
+            <input id="simViewers"> Zuschauer
+        </div>
     </div>
-    <div class="mb-3">
-        <label>
-            <input type="checkbox" id="simEnabled"> Simulation
-        </label>
-        <input id="simViewers"> Zuschauer
+
+    <div class="panel">
+        <div class="label-line">
+            <h4>Items</h4>
+            <button id="addItem" class="btn btn-add">+ Item hinzufügen</button>
+        </div>
+        <table class="table">
+            <thead>
+                <tr><th>Name</th><th>Dauer (Min)</th><th>Sample alle (Min)</th><th>Startmenge</th><th>Grundrate</th><th>Teiler</th><th>Wert</th><th></th></tr>
+            </thead>
+            <tbody id="items"></tbody>
+        </table>
     </div>
 </body>
 </html>
