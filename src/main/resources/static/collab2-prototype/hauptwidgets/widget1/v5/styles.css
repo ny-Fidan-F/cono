@@ -1,0 +1,15 @@
+.widget1-v2 .item-image-fill {
+    -webkit-mask-image: none;
+    mask-image: none;
+}
+
+.widget1-v2 .pixel-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+    pointer-events: none;
+}
+
+.widget1-v2 .pixel-canvas[hidden] { display: none; }

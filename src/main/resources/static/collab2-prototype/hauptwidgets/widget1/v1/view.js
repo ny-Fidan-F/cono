@@ -13,8 +13,8 @@
         setText("[data-current-order]", "1");
         setText("[data-run-state]", state.finished ? "Item-Dauer erreicht" : "Akkumulation läuft");
         setText("[data-viewers]", String(state.viewerCount));
-        setText("[data-total]", state.accumulatedValue.toFixed(1));
-        setText("[data-duration-percent]", `${Math.round(state.durationProgress)}%`);
+        setText("[data-total]", String(Math.round(state.accumulatedValue)));
+        setText("[data-sample-percent]", `${Math.round(state.sampleProgress)}%`);
         setText("[data-elapsed]", state.elapsedMinutes.toFixed(1));
         setText("[data-duration]", String(state.durationMinutes));
         setText("[data-sample-elapsed]", state.sampleElapsedMinutes.toFixed(1));
@@ -23,16 +23,18 @@
             ? "Fertig"
             : `Nächstes Sample in ${state.nextSampleSeconds} sek`);
 
-        const durationRing = find("[data-duration-ring]");
-        durationRing?.style.setProperty("--progress", `${state.durationProgress}%`);
-        durationRing?.setAttribute("aria-valuenow", state.elapsedMinutes.toFixed(1));
-        durationRing?.setAttribute("aria-valuetext", `${state.elapsedMinutes.toFixed(1)} von ${state.durationMinutes} Minuten`);
+        const sampleRing = find("[data-sample-ring]");
+        sampleRing?.style.setProperty("--progress", `${state.sampleProgress}%`);
+        sampleRing?.setAttribute("aria-valuenow", state.sampleElapsedMinutes.toFixed(1));
+        sampleRing?.setAttribute("aria-valuemax", String(state.sampleIntervalMinutes));
+        sampleRing?.setAttribute("aria-valuetext", `${state.sampleElapsedMinutes.toFixed(1)} von ${state.sampleIntervalMinutes} Minuten`);
 
-        const sampleTrack = find("[data-sample-track]");
-        sampleTrack?.setAttribute("aria-valuenow", state.sampleElapsedMinutes.toFixed(1));
-        sampleTrack?.setAttribute("aria-valuetext", `${state.sampleElapsedMinutes.toFixed(1)} von ${state.sampleIntervalMinutes} Minuten`);
-        const sampleFill = find("[data-sample-fill]");
-        if (sampleFill) sampleFill.style.width = `${state.sampleProgress}%`;
+        const durationTrack = find("[data-duration-track]");
+        durationTrack?.setAttribute("aria-valuenow", state.elapsedMinutes.toFixed(1));
+        durationTrack?.setAttribute("aria-valuemax", String(state.durationMinutes));
+        durationTrack?.setAttribute("aria-valuetext", `${state.elapsedMinutes.toFixed(1)} von ${state.durationMinutes} Minuten`);
+        const durationFill = find("[data-duration-fill]");
+        if (durationFill) durationFill.style.width = `${state.durationProgress}%`;
     }
 
     window.startAccumulationSimulation({ widget, render });

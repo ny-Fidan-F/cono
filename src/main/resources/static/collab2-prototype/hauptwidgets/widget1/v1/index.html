@@ -32,21 +32,21 @@
             <p data-total>38.5</p>
         </section>
 
-        <div class="duration-ring" data-duration-ring role="progressbar" aria-label="Item-Dauer" aria-valuemin="0" aria-valuemax="15" aria-valuenow="7">
+        <div class="duration-ring" data-sample-ring role="progressbar" aria-label="Sample-Intervall" aria-valuemin="0" aria-valuemax="3" aria-valuenow="2">
             <div class="duration-ring__center">
-                <span class="ring-label">ITEM-DAUER</span>
-                <strong data-duration-percent>47%</strong>
-                <span class="ring-time"><span data-elapsed>7.0</span> / <span data-duration>15</span> min</span>
+                <span class="ring-label">SAMPLE-INTERVALL</span>
+                <strong data-sample-percent>67%</strong>
+                <span class="ring-time"><span data-sample-elapsed>2.0</span> / <span data-sample-interval>3</span> min</span>
             </div>
         </div>
 
         <div class="divider" aria-hidden="true"></div>
-        <div class="sample-label">
-            <span>Sample-Intervall</span>
-            <span class="sample-value"><span data-sample-elapsed>2.0</span> / <span data-sample-interval>3</span> min</span>
+        <div class="sample-label duration-label">
+            <span>Item-Dauer</span>
+            <span class="sample-value"><span data-elapsed>7.0</span> / <span data-duration>15</span> min</span>
         </div>
-        <div class="sample-track" role="progressbar" aria-label="Sample-Intervall" aria-valuemin="0" aria-valuemax="3" aria-valuenow="2" data-sample-track>
-            <span data-sample-fill></span>
+        <div class="sample-track duration-track" role="progressbar" aria-label="Item-Dauer" aria-valuemin="0" aria-valuemax="15" aria-valuenow="7" data-duration-track>
+            <span data-duration-fill></span>
         </div>
         <p class="next-sample" data-next-sample>Nächstes Sample in 2 sek</p>
     </main>
