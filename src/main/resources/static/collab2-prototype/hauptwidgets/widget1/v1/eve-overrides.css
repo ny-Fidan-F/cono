@@ -59,7 +59,7 @@
     width: 190px;
     height: 190px;
     border: 0;
-    background: conic-gradient(from -90deg, #c8944f 0 var(--progress), #243844 var(--progress) 100%);
+    background: conic-gradient(from -90deg, #759da3 0 var(--progress), #243844 var(--progress) 100%);
     box-shadow: inset 0 0 0 4px #0b141c;
     filter: none;
 }
@@ -98,6 +98,7 @@
 
 .sample-label { color: #a9c1c7; }
 .sample-value { color: #c9a26c; }
+.duration-label .sample-value { color: #c9a26c; }
 
 .sample-track {
     height: 6px;
@@ -109,6 +110,10 @@
 .sample-track span {
     background: linear-gradient(90deg, #547f8b, #8db9c0);
     box-shadow: none;
+}
+
+.duration-track span {
+    background: linear-gradient(90deg, #b98346, #d4a05e);
 }
 
 .next-sample { color: #8d9fa6; }

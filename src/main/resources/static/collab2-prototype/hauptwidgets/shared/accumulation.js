@@ -9,7 +9,7 @@
         viewerDivider: 50
     };
 
-    window.startAccumulationSimulation = function ({ widget, render }) {
+    window.startAccumulationSimulation = function ({ widget, render, startFromZero = false, smoothAnimation = false }) {
         if (!widget || typeof render !== "function") return;
 
         const prototypeId = widget.dataset.prototypeId;
@@ -18,12 +18,12 @@
             ? new BroadcastChannel(`collab2.${prototypeId}`)
             : null;
 
-        let elapsedMinutes = 7;
-        let sampleElapsedMinutes = 2;
-        let sampleCount = 2;
-        let accumulatedValue = 38.5;
+        let elapsedMinutes = startFromZero ? 0 : 7;
+        let sampleElapsedMinutes = startFromZero ? 0 : 2;
+        let sampleCount = startFromZero ? 0 : 2;
+        let accumulatedValue = startFromZero ? 0 : 38.5;
         let viewerCount = 124;
-        let sampleHistory = [
+        let sampleHistory = startFromZero ? [] : [
             { time: "12:00", viewers: 80, increase: 5.2, accumulatedValue: 25.54 },
             { time: "12:03", viewers: 100, increase: 6, accumulatedValue: 31.54 },
             { time: "12:06", viewers: 124, increase: 6.96, accumulatedValue: 38.5 }
@@ -61,7 +61,7 @@
         }
 
         function nextSampleTime() {
-            const [hours, minutes] = sampleHistory.at(-1).time.split(":").map(Number);
+            const [hours, minutes] = (sampleHistory.at(-1)?.time ?? "12:00").split(":").map(Number);
             const next = (hours * 60 + minutes + settings.sampleIntervalMinutes) % (24 * 60);
             return `${String(Math.floor(next / 60)).padStart(2, "0")}:${String(next % 60).padStart(2, "0")}`;
         }
@@ -125,17 +125,24 @@
             }
 
             if (elapsedMinutes >= settings.durationMinutes) {
-                window.clearInterval(clock);
+                if (!smoothAnimation) window.clearInterval(clock);
                 window.clearInterval(viewerClock);
             }
             update(now, elapsedMinutes >= settings.durationMinutes);
+            if (smoothAnimation && elapsedMinutes < settings.durationMinutes) {
+                window.requestAnimationFrame(tick);
+            }
         }
 
         fitWidget();
         window.addEventListener("resize", fitWidget);
         update(performance.now(), true);
 
-        clock = window.setInterval(() => tick(performance.now()), 100);
+        if (smoothAnimation) {
+            window.requestAnimationFrame(tick);
+        } else {
+            clock = window.setInterval(() => tick(performance.now()), 100);
+        }
         viewerClock = window.setInterval(() => {
             if (elapsedMinutes < settings.durationMinutes) {
                 viewerCount = randomViewers();

@@ -1,0 +1,8 @@
+.widget1-v2 .item-image-fill {
+    -webkit-mask-image: none;
+    mask-image: none;
+}
+
+.widget1-v2 .item-image-fill img {
+    filter: grayscale(var(--duration-progress, 0%));
+}
