@@ -1,6 +1,15 @@
 let backend;
 let storage;
 
+// Gültige Werte laut Projektinfo (gleiche Grenzen wie im Plugin-Kern).
+const RULES = {
+    durationMin: (v) => Number.isFinite(v) && v > 0,
+    sampleCount: (v) => Number.isInteger(v) && v > 0,
+    startAmount: (v) => Number.isFinite(v) && v >= 0,
+    baseRate: (v) => Number.isFinite(v) && v >= 1,
+    viewerDivisor: (v) => Number.isFinite(v) && v > 0 && v <= 1
+};
+
 function storageChanged() {
     if (migrateItems()) {
         backend.pushStorage();
@@ -25,40 +34,11 @@ function storageChanged() {
         });
         row.append($("<td>").append(nameInput));
 
-        const durationInput = $("<input>").val(item.durationMin);
-        durationInput.on("change", () => {
-            item.durationMin = Number(durationInput.val());
-            backend.pushStorage();
-        });
-        row.append($("<td>").append(durationInput));
-
-        const sampleInput = $("<input>").val(item.sampleCount);
-        sampleInput.on("change", () => {
-            item.sampleCount = Number(sampleInput.val());
-            backend.pushStorage();
-        });
-        row.append($("<td>").append(sampleInput));
-
-        const startAmountInput = $("<input>").val(item.startAmount);
-        startAmountInput.on("change", () => {
-            item.startAmount = Number(startAmountInput.val());
-            backend.pushStorage();
-        });
-        row.append($("<td>").append(startAmountInput));
-
-        const baseRateInput = $("<input>").val(item.baseRate);
-        baseRateInput.on("change", () => {
-            item.baseRate = Number(baseRateInput.val());
-            backend.pushStorage();
-        });
-        row.append($("<td>").append(baseRateInput));
-
-        const viewerDivisorInput = $("<input>").val(item.viewerDivisor);
-        viewerDivisorInput.on("change", () => {
-            item.viewerDivisor = Number(viewerDivisorInput.val());
-            backend.pushStorage();
-        });
-        row.append($("<td>").append(viewerDivisorInput));
+        row.append($("<td>").append(numberInput(item, "durationMin")));
+        row.append($("<td>").append(numberInput(item, "sampleCount")));
+        row.append($("<td>").append(numberInput(item, "startAmount")));
+        row.append($("<td>").append(numberInput(item, "baseRate")));
+        row.append($("<td>").append(numberInput(item, "viewerDivisor")));
 
         row.append($("<td>").addClass("value").text(amountOf(item).toFixed(2)));
 
@@ -74,6 +54,24 @@ function storageChanged() {
     });
 
     showLive();
+}
+
+// Input für ein Zahlenfeld. Ungültige Werte werden rot markiert und nicht gespeichert.
+function numberInput(item, field) {
+    const input = $("<input>").val(item[field]);
+    input.on("change", () => {
+        const value = Number(input.val());
+        if (input.val().trim() === "" || !RULES[field](value)) {
+            input.addClass("invalid");
+            input.attr("title", "Ungültiger Wert");
+            return;
+        }
+        input.removeClass("invalid");
+        input.removeAttr("title");
+        item[field] = value;
+        backend.pushStorage();
+    });
+    return input;
 }
 
 // Alte Items mit sampleEveryMin auf sampleCount umstellen.

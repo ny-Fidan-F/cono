@@ -176,3 +176,5 @@ h4 { font-size: 18px; font-weight: 600; margin: 0px; }
     margin: 12px 0px 8px 0px;
 }
 .sim input { width: auto; }
+
+input.invalid { border-color: var(--red); }
