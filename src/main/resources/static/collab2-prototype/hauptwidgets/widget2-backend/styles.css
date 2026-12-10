@@ -1,0 +1,4 @@
+.widget--overview { min-height: 120px; }
+.item-list { grid-template-rows: none; grid-auto-rows: 47px; }
+.item-name { overflow: hidden; text-overflow: ellipsis; }
+.item-value { overflow: hidden; text-overflow: ellipsis; }

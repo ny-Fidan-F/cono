@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Widget 1 · Backend-Version</title>
+    <link rel="stylesheet" href="../widget1/v1/styles.css">
+    <link rel="stylesheet" href="../shared/eve-tactical.css?v=10">
+    <link rel="stylesheet" href="../widget1/v2/styles.css">
+    <script src="/webjars/sockjs-client/sockjs.min.js" defer></script>
+    <script src="/webjars/stomp-websocket/stomp.min.js" defer></script>
+    <script src="/utils/Backend.js" defer></script>
+    <script src="/accumulation/accumulationStorage.js" defer></script>
+    <script src="../shared/viewership.js" defer></script>
+    <script src="view.js" defer></script>
+</head>
+<body>
+    <main class="widget widget--layered widget--current widget1-v2" id="widget1" aria-label="Widget 1: Itemname, gesammelte Menge und Itemdauer als Bildfüllung" data-prototype-id="widget1v2" data-widget-width="250" data-widget-height="300">
+        <div class="trace-layer" aria-hidden="true">
+            <span class="circuit-trace circuit-trace--p2w1"></span>
+            <span class="circuit-trace circuit-trace--dial-return"></span>
+        </div>
+
+        <div class="sample-ring" data-sample-ring role="progressbar" aria-label="Fortschritt des Sample-Intervalls" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0">
+            <div class="sample-ring__center">
+                <div class="item-image-fill" data-item-image-fill>
+                    <img src="../shared/assets/chicken-head-placeholder.png" alt="">
+                </div>
+                <div class="sand" data-sand aria-hidden="true">
+                    <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+                </div>
+            </div>
+        </div>
+
+        <h1 class="compact-item-name" data-current-item>–</h1>
+        <p class="compact-item-amount" data-total aria-label="Gesammelte Menge">0</p>
+
+    </main>
+</body>
+</html>

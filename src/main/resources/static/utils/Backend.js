@@ -51,6 +51,7 @@ class Backend {
             this.stompClient = Stomp.over(new SockJS('/generic-ws'));
             this.stompClient.connect({}, (frame) => {
                 clearInterval(this.reconnectInterval);
+                this.subscriptions.clear();
                 this.subscribe('/topic/userCharged', (event) => {
                     this.#onUserChargedReceived(event);
                 });
@@ -67,7 +68,7 @@ class Backend {
                     this.#pullFromStorage();
                 }
             }, () => {
-                this.connect(connectedMethod);
+                this.#connect(connectedMethod, storage);
             });
         }, 1000);
     }

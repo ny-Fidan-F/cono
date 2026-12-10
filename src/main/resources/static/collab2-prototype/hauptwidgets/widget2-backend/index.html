@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Widget 2 · Backend-Version</title>
+    <link rel="stylesheet" href="../widget2/styles.css">
+    <link rel="stylesheet" href="../shared/eve-tactical.css?v=10">
+    <link rel="stylesheet" href="styles.css">
+    <script src="/webjars/sockjs-client/sockjs.min.js" defer></script>
+    <script src="/webjars/stomp-websocket/stomp.min.js" defer></script>
+    <script src="/utils/Backend.js" defer></script>
+    <script src="/accumulation/accumulationStorage.js" defer></script>
+    <script src="view.js" defer></script>
+</head>
+<body>
+    <main class="widget widget--layered widget--overview" id="widget2" aria-label="Widget 2: Item-Übersicht">
+        <div class="trace-layer" aria-hidden="true">
+            <span class="circuit-trace circuit-trace--p1w2"></span>
+            <span class="circuit-trace circuit-trace--list-top"></span>
+        </div>
+        <header class="overview-header">
+            <h1>Item-Übersicht</h1>
+            <span class="column-title">WERT</span>
+            <span class="column-title column-title--status">STATUS</span>
+        </header>
+        <ol class="item-list" data-items></ol>
+    </main>
+</body>
+</html>

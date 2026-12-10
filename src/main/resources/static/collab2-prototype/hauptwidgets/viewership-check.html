@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Twitch-Zuschauerwerte prüfen</title>
+    <script src="/webjars/sockjs-client/sockjs.min.js" defer></script>
+    <script src="/webjars/stomp-websocket/stomp.min.js" defer></script>
+    <script src="/utils/Backend.js" defer></script>
+    <script src="shared/viewership.js" defer></script>
+    <script src="viewership-check.js" defer></script>
+</head>
+<body>
+    <h1>Twitch-Zuschauerwerte</h1>
+    <p id="connection">Verbindung zum Backend wird aufgebaut …</p>
+    <p>Letzter Zuschauerwert: <strong id="viewers">Noch kein Wert empfangen</strong></p>
+</body>
+</html>
