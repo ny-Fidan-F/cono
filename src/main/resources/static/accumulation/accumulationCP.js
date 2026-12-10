@@ -2,6 +2,11 @@ let backend;
 let storage;
 
 function storageChanged() {
+    if (migrateItems()) {
+        backend.pushStorage();
+        return;
+    }
+
     const items = storage.data.items;
     $("#status").text("Status: " + storage.data.run.status);
     $("#simEnabled").prop("checked", storage.data.simulation.enabled);
@@ -27,9 +32,9 @@ function storageChanged() {
         });
         row.append($("<td>").append(durationInput));
 
-        const sampleInput = $("<input>").val(item.sampleEveryMin);
+        const sampleInput = $("<input>").val(item.sampleCount);
         sampleInput.on("change", () => {
-            item.sampleEveryMin = Number(sampleInput.val());
+            item.sampleCount = Number(sampleInput.val());
             backend.pushStorage();
         });
         row.append($("<td>").append(sampleInput));
@@ -71,6 +76,25 @@ function storageChanged() {
     showLive();
 }
 
+// Alte Items mit sampleEveryMin auf sampleCount umstellen.
+// Gibt true zurück, wenn etwas geändert wurde.
+function migrateItems() {
+    let changed = false;
+    storage.data.items.forEach((item) => {
+        if (item.sampleCount === undefined) {
+            const every = Number(item.sampleEveryMin);
+            const count = every > 0 ? Math.round(item.durationMin / every) : 1;
+            item.sampleCount = Math.max(1, count);
+            changed = true;
+        }
+        if (item.sampleEveryMin !== undefined) {
+            delete item.sampleEveryMin;
+            changed = true;
+        }
+    });
+    return changed;
+}
+
 function amountOf(item) {
     const amount = storage.data.run.amounts[item.id];
     if (amount === undefined) {
@@ -108,10 +132,10 @@ function tick() {
         changed = true;
     }
 
-    const sampleMs = item.sampleEveryMin * 60000;
     const durationMs = item.durationMin * 60000;
+    const sampleMs = durationMs / item.sampleCount;
     const passedMs = Math.min(elapsedMs(), durationMs);
-    const samplesDue = Math.floor(passedMs / sampleMs);
+    const samplesDue = Math.min(item.sampleCount, Math.floor(passedMs / sampleMs + 1e-9));
 
     while (run.samplesDone < samplesDue) {
         const viewers = currentViewers();
@@ -174,7 +198,7 @@ function addItem() {
         name: "Neues Item",
         icon: "",
         durationMin: 60,
-        sampleEveryMin: 5,
+        sampleCount: 12,
         startAmount: 0,
         baseRate: 1,
         viewerDivisor: 0.5

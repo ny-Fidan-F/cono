@@ -8,7 +8,7 @@ class AccumulationStorage extends Storage {
                             name: "Neues Item",
                             icon: "",
                             durationMin: 60,
-                            sampleEveryMin: 5,
+                            sampleCount: 12,
                             startAmount: 0,
                             baseRate: 1,
                             viewerDivisor: 0.5
