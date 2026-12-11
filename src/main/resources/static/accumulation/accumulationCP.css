@@ -178,3 +178,4 @@ h4 { font-size: 18px; font-weight: 600; margin: 0px; }
 .sim input { width: auto; }
 
 input.invalid { border-color: var(--red); }
+#commandInfo { margin-top: 8px; min-height: 18px; }

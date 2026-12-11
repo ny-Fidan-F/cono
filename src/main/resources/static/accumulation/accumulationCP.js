@@ -1,6 +1,14 @@
 let backend;
 let storage;
 
+// "local": Das Dashboard führt Befehle selbst aus und rechnet.
+// "plugin": Befehle gehen über /app/object an den Plugin-Kern, das Dashboard rechnet nicht.
+// Erst umstellen, wenn Fidans Plugin-Kern aktiv ist und das Befehlsformat abgestimmt ist.
+const COMMAND_MODE = "local";
+const COMMAND_TIMEOUT_MS = 5000;
+const pendingCommands = new Map();
+
+
 // Gültige Werte laut Projektinfo (gleiche Grenzen wie im Plugin-Kern).
 const RULES = {
     durationMin: (v) => Number.isFinite(v) && v > 0,
@@ -26,6 +34,7 @@ function storageChanged() {
         if (index === storage.data.run.currentIndex && storage.data.run.status !== "stopped") {
             row.addClass("active");
         }
+
         const nameInput = $("<input>").addClass("name").val(item.name);
         nameInput.on("change", () => {
             item.name = nameInput.val();
@@ -123,9 +132,10 @@ function nextItem(run) {
     }
 }
 
+// Berechnung im Dashboard. Läuft nur im Modus "local".
 function tick() {
     const run = storage.data.run;
-    if (run.status !== "running") {
+    if (COMMAND_MODE !== "local" || run.status !== "running") {
         showLive();
         return;
     }
@@ -213,13 +223,40 @@ function addItem() {
     backend.pushStorage();
 }
 
-function start() {
+
+function sendCommand(type) {
+    const command = {
+        plugin: "accumulation",
+        type: type,
+        commandId: "cmd-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8)
+    };
+
+    if (COMMAND_MODE === "local") {
+        runCommandLocally(command);
+        return;
+    }
+
+    pendingCommands.set(command.commandId, setTimeout(() => {
+        pendingCommands.delete(command.commandId);
+        $("#commandInfo").text("Plugin-Kern nicht erreichbar: \"" + type + "\" wurde nicht bestätigt.");
+    }, COMMAND_TIMEOUT_MS));
+    $("#commandInfo").text("\"" + type + "\" gesendet, warte auf Bestätigung …");
+    backend.sendObject("/app/object", command);
+}
+
+// Antwort des Plugin-Kerns. Das Format ist noch nicht mit Fidan abgestimmt.
+function commandResultReceived(message) {
+    if (!message || message.plugin !== "accumulation" || !pendingCommands.has(message.commandId)) return;
+    clearTimeout(pendingCommands.get(message.commandId));
+    pendingCommands.delete(message.commandId);
+    $("#commandInfo").text(message.ok === false ? "Befehl abgelehnt." : "");
+}
+
+function runCommandLocally(command) {
     const run = storage.data.run;
     const now = Date.now();
-    if (run.status === "finished") {
-        if (!confirm("Neuer Durchlauf? Die gesammelten Mengen werden zurückgesetzt.")) return;
-    }
-    if (run.status === "stopped" || run.status === "finished") {
+
+    if (command.type === "start") {
         run.status = "running";
         run.currentIndex = 0;
         run.itemStartedAt = now;
@@ -227,43 +264,55 @@ function start() {
         run.pausedTotalMs = 0;
         run.samplesDone = 0;
         run.amounts = {};
-    } else if (run.status === "paused") {
+    } else if (command.type === "pause" && run.status === "running") {
+        run.status = "paused";
+        run.pausedAt = now;
+    } else if (command.type === "resume" && run.status === "paused") {
         run.pausedTotalMs += now - run.pausedAt;
         run.pausedAt = null;
         run.status = "running";
+    } else if (command.type === "skip" && (run.status === "running" || run.status === "paused")) {
+        nextItem(run);
+    } else if (command.type === "reset") {
+        storage.data.run = {
+            status: "stopped",
+            currentIndex: 0,
+            itemStartedAt: null,
+            pausedAt: null,
+            pausedTotalMs: 0,
+            samplesDone: 0,
+            amounts: {},
+            lastViewerCount: run.lastViewerCount || 0
+        };
+    } else {
+        return;
     }
     backend.pushStorage();
+}
+
+function start() {
+    const status = storage.data.run.status;
+    if (status === "paused") {
+        sendCommand("resume");
+    } else if (status === "finished") {
+        if (!confirm("Neuer Durchlauf? Die gesammelten Mengen werden zurückgesetzt.")) return;
+        sendCommand("start");
+    } else if (status === "stopped") {
+        sendCommand("start");
+    }
 }
 
 function pause() {
-    const run = storage.data.run;
-    if (run.status === "running") {
-        run.status = "paused";
-        run.pausedAt = Date.now();
-    }
-    backend.pushStorage();
+    sendCommand("pause");
 }
 
 function skip() {
-    const run = storage.data.run;
-    if (run.status !== "running" && run.status !== "paused") return;
-    nextItem(run);
-    backend.pushStorage();
+    sendCommand("skip");
 }
 
 function reset() {
     if (!confirm("Alles zurücksetzen?")) return;
-    storage.data.run = {
-        status: "stopped",
-        currentIndex: 0,
-        itemStartedAt: null,
-        pausedAt: null,
-        pausedTotalMs: 0,
-        samplesDone: 0,
-        amounts: {},
-        lastViewerCount: 0
-    };
-    backend.pushStorage();
+    sendCommand("reset");
 }
 
 function currentViewers() {
@@ -275,7 +324,9 @@ function currentViewers() {
 
 $(() => {
     storage = new AccumulationStorage(storageChanged);
-    backend = new Backend(undefined, storage);
+    backend = new Backend((connected) => {
+        connected.subscribe("/topic/object", commandResultReceived);
+    }, storage);
     $("#addItem").click(addItem);
     $("#start").click(start);
     $("#pause").click(pause);
