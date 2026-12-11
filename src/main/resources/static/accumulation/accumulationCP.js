@@ -40,7 +40,7 @@ function storageChanged() {
         row.append($("<td>").append(numberInput(item, "baseRate")));
         row.append($("<td>").append(numberInput(item, "viewerDivisor")));
 
-        row.append($("<td>").addClass("value").text(amountOf(item).toFixed(2)));
+        row.append($("<td>").addClass("value").text(displayAmount(amountOf(item))));
 
         const del = $("<button>").addClass("delete").text("✕");
         del.on("click", () => {
@@ -91,6 +91,10 @@ function migrateItems() {
         }
     });
     return changed;
+}
+
+function displayAmount(amount) {
+    return String(Math.round(Number(amount) || 0));
 }
 
 function amountOf(item) {
@@ -176,7 +180,7 @@ function showLive() {
 
     if (!item || run.status === "stopped") {
         $("#currentName").text(item ? item.name : "–");
-        $("#currentAmount").text(item ? amountOf(item).toFixed(2) : "0");
+        $("#currentAmount").text(item ? displayAmount(amountOf(item)) : "0");
         $("#timeText").text("");
         $("#timeBar").css("width", "0%");
         return;
@@ -185,7 +189,7 @@ function showLive() {
     const durationMs = item.durationMin * 60000;
     const passed = Math.min(elapsedMs(), durationMs);
     $("#currentName").text(item.name);
-    $("#currentAmount").text(amountOf(item).toFixed(2));
+    $("#currentAmount").text(displayAmount(amountOf(item)));
     $("#timeText").text(minutesText(passed) + " / " + item.durationMin + " min");
     $("#timeBar").css("width", (passed / durationMs * 100) + "%");
 }
