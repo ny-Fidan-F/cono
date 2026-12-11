@@ -5,8 +5,7 @@ const simulation = { enabled: true, viewerCount: 100 };
 
 // "local": Das Dashboard führt Befehle selbst aus und rechnet.
 // "plugin": Befehle gehen über /app/object an den Plugin-Kern, das Dashboard rechnet nicht.
-// Erst umstellen, wenn Fidans Plugin-Kern aktiv ist und das Befehlsformat abgestimmt ist.
-const COMMAND_MODE = "local";
+const COMMAND_MODE = "plugin";
 const COMMAND_TIMEOUT_MS = 5000;
 const pendingCommands = new Map();
 
@@ -247,12 +246,12 @@ function sendCommand(type) {
     backend.sendObject("/app/object", command);
 }
 
-// Antwort des Plugin-Kerns. Das Format ist noch nicht mit Fidan abgestimmt.
+// Antwort des Master-Widgets: { plugin, type: "ack", commandId, ok, error }
 function commandResultReceived(message) {
-    if (!message || message.plugin !== "accumulation" || !pendingCommands.has(message.commandId)) return;
+    if (!message || message.plugin !== "accumulation" || message.type !== "ack" || !pendingCommands.has(message.commandId)) return;
     clearTimeout(pendingCommands.get(message.commandId));
     pendingCommands.delete(message.commandId);
-    $("#commandInfo").text(message.ok === false ? "Befehl abgelehnt." : "");
+    $("#commandInfo").text(message.ok === false ? "Befehl abgelehnt: " + (message.error || "") : "");
 }
 
 function runCommandLocally(command) {
