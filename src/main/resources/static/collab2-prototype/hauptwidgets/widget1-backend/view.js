@@ -4,7 +4,6 @@
     const fallbackIcon = new URL("../shared/assets/chicken-head-placeholder.png", document.baseURI).href;
     const icon = find("[data-item-image-fill] img");
     let data = null;
-    let latestViewerCount = null;
     let currentIcon = null;
 
     function fitWidget() {
@@ -54,10 +53,10 @@
     icon.addEventListener("error", () => {
         if (icon.src !== fallbackIcon) icon.src = fallbackIcon;
     });
-    const storage = new AccumulationStorage(() => { data = storage.data; });
-    new Backend((backend) => {
-        window.subscribeToViewership(backend, (count) => { latestViewerCount = count; });
-    }, storage);
+    new AccumulationBackend({
+        master: new URLSearchParams(location.search).get("master") === "1",
+        onChange: state => { data = state; }
+    });
 
     fitWidget();
     addEventListener("resize", fitWidget);

@@ -78,11 +78,7 @@
         });
     }
 
-    const storage = new AccumulationStorage(() => {
-        data = storage.data;
-        renderItems();
-    });
-    new Backend(undefined, storage);
+    new AccumulationBackend({ onChange: state => { data = state; renderItems(); } });
     addEventListener("resize", fitWidget);
     setInterval(renderDurations, 1000);
     fitWidget();
