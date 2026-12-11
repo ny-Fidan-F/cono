@@ -47,12 +47,13 @@
     </div>
 
     <div class="panel viewers">
-        <div class="label">Zuschauer &amp; Simulation</div>
-        <div class="big-number sage" id="viewerNow">0</div>
-        <label class="sim">
-            <input type="checkbox" id="simEnabled"> Simulation
-        </label>
-        <input id="simViewers"> Zuschauer
+        <div class="label">Zuschauer beim letzten Sample</div>
+        <div class="big-number sage" id="viewerNow">–</div>
+        <details class="sim">
+            <summary>Test-Zuschauer (nur zum Testen)</summary>
+            <input id="simViewers" value="100">
+            <button id="simSend" class="btn">Senden</button>
+        </details>
     </div>
 </div>
 

@@ -1,7 +1,6 @@
 let backend;
 let storage;
 let runState = emptyRun();
-const simulation = { enabled: true, viewerCount: 100 };
 
 // "local": Das Dashboard führt Befehle selbst aus und rechnet.
 // "plugin": Befehle gehen über /app/object an den Plugin-Kern, das Dashboard rechnet nicht.
@@ -29,8 +28,6 @@ function storageChanged() {
     }
 
     const items = storage.data.items;
-    $("#simEnabled").prop("checked", simulation.enabled);
-    $("#simViewers").val(simulation.viewerCount);
     $("#items").empty();
  
     items.forEach((item, index) => {
@@ -192,7 +189,7 @@ function showLive() {
     const item = storage.data.items[run.currentIndex];
 
     $("#status").text("Status: " + run.status);
-    $("#viewerNow").text(currentViewers());
+    $("#viewerNow").text(runState.lastViewerCount === null ? "–" : runState.lastViewerCount);
     $("#start").text(run.status === "paused" ? "Fortsetzen" : run.status === "finished" ? "Neu starten" : "Start");
 
     if (!item || run.status === "stopped") {
@@ -333,10 +330,19 @@ function saveRun() {
 }
 
 function currentViewers() {
-    if (simulation.enabled) {
-        return simulation.viewerCount;
+    return runState.lastViewerCount || 0;
+}
+
+// Nur zum Testen ohne Twitch: schickt eine Zuschauerzahl wie Twitch an die Widgets.
+function sendTestViewers() {
+    const input = $("#simViewers");
+    const value = Number(input.val());
+    if (!Number.isInteger(value) || value < 0) {
+        input.addClass("invalid");
+        return;
     }
-    return runState.lastViewerCount;
+    input.removeClass("invalid");
+    backend.sendObject("/topic/channelViewershipReceived", { viewerCount: value });
 }
 
 $(() => {
@@ -351,15 +357,7 @@ $(() => {
     $("#pause").click(pause);
     $("#skip").click(skip);
     $("#reset").click(reset);
-    $("#simEnabled").on("change", () => {
-        simulation.enabled = $("#simEnabled").prop("checked");
-        showLive();
-    });
-
-    $("#simViewers").on("change", () => {
-        simulation.viewerCount = Number($("#simViewers").val());
-        showLive();
-    });
+    $("#simSend").click(sendTestViewers);
 
     setInterval(tick, 1000);
 });

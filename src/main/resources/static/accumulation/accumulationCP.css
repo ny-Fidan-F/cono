@@ -172,10 +172,11 @@ h4 { font-size: 18px; font-weight: 600; margin: 0px; }
 }
 
 .sim {
-    display: block;
-    margin: 12px 0px 8px 0px;
+    margin-top: 16px;
+    color: var(--muted);
 }
-.sim input { width: auto; }
+.sim summary { cursor: pointer; margin-bottom: 8px; }
+.sim input { width: 90px; margin-right: 8px; }
 
 input.invalid { border-color: var(--red); }
 #commandInfo { margin-top: 8px; min-height: 18px; }
