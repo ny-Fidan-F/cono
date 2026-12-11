@@ -17,7 +17,6 @@ function storageChanged() {
     }
 
     const items = storage.data.items;
-    $("#status").text("Status: " + storage.data.run.status);
     $("#simEnabled").prop("checked", storage.data.simulation.enabled);
     $("#simViewers").val(storage.data.simulation.viewerCount);
     $("#items").empty();
@@ -113,6 +112,17 @@ function elapsedMs() {
     return end - run.itemStartedAt - run.pausedTotalMs;
 }
 
+function nextItem(run) {
+    run.currentIndex++;
+    run.itemStartedAt = Date.now();
+    run.pausedAt = null;
+    run.pausedTotalMs = 0;
+    run.samplesDone = 0;
+    if (run.currentIndex >= storage.data.items.length) {
+        run.status = "finished";
+    }
+}
+
 function tick() {
     const run = storage.data.run;
     if (run.status !== "running") {
@@ -147,13 +157,7 @@ function tick() {
     }
 
     if (elapsedMs() >= durationMs) {
-        run.currentIndex++;
-        run.itemStartedAt = Date.now();
-        run.pausedTotalMs = 0;
-        run.samplesDone = 0;
-        if (run.currentIndex >= storage.data.items.length) {
-            run.status = "finished";
-        }
+        nextItem(run);
         changed = true;
     }
 
@@ -177,6 +181,7 @@ function showLive() {
 
     $("#status").text("Status: " + run.status);
     $("#viewerNow").text(currentViewers());
+    $("#start").text(run.status === "paused" ? "Fortsetzen" : run.status === "finished" ? "Neu starten" : "Start");
 
     if (!item || run.status === "stopped") {
         $("#currentName").text(item ? item.name : "–");
@@ -210,12 +215,20 @@ function addItem() {
 
 function start() {
     const run = storage.data.run;
-    if (run.status === "stopped") {
+    const now = Date.now();
+    if (run.status === "finished") {
+        if (!confirm("Neuer Durchlauf? Die gesammelten Mengen werden zurückgesetzt.")) return;
+    }
+    if (run.status === "stopped" || run.status === "finished") {
         run.status = "running";
-        run.itemStartedAt = Date.now();
+        run.currentIndex = 0;
+        run.itemStartedAt = now;
+        run.pausedAt = null;
         run.pausedTotalMs = 0;
+        run.samplesDone = 0;
+        run.amounts = {};
     } else if (run.status === "paused") {
-        run.pausedTotalMs += Date.now() - run.pausedAt;
+        run.pausedTotalMs += now - run.pausedAt;
         run.pausedAt = null;
         run.status = "running";
     }
@@ -228,6 +241,13 @@ function pause() {
         run.status = "paused";
         run.pausedAt = Date.now();
     }
+    backend.pushStorage();
+}
+
+function skip() {
+    const run = storage.data.run;
+    if (run.status !== "running" && run.status !== "paused") return;
+    nextItem(run);
     backend.pushStorage();
 }
 
@@ -259,6 +279,7 @@ $(() => {
     $("#addItem").click(addItem);
     $("#start").click(start);
     $("#pause").click(pause);
+    $("#skip").click(skip);
     $("#reset").click(reset);
     $("#simEnabled").on("change", () => {
         storage.data.simulation.enabled = $("#simEnabled").prop("checked");
