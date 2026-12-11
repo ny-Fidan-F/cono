@@ -1,5 +1,7 @@
 let backend;
 let storage;
+let runState = emptyRun();
+const simulation = { enabled: true, viewerCount: 100 };
 
 // "local": Das Dashboard führt Befehle selbst aus und rechnet.
 // "plugin": Befehle gehen über /app/object an den Plugin-Kern, das Dashboard rechnet nicht.
@@ -28,13 +30,13 @@ function storageChanged() {
     }
 
     const items = storage.data.items;
-    $("#simEnabled").prop("checked", storage.data.simulation.enabled);
-    $("#simViewers").val(storage.data.simulation.viewerCount);
+    $("#simEnabled").prop("checked", simulation.enabled);
+    $("#simViewers").val(simulation.viewerCount);
     $("#items").empty();
-
+ 
     items.forEach((item, index) => {
         const row = $("<tr>");
-        if (index === storage.data.run.currentIndex && storage.data.run.status !== "stopped") {
+        if (index === runState.currentIndex && runState.status !== "stopped") {
             row.addClass("active");
         }
 
@@ -107,7 +109,7 @@ function displayAmount(amount) {
 }
 
 function amountOf(item) {
-    const amount = storage.data.run.amounts[item.id];
+    const amount = runState.amounts[item.id];
     if (amount === undefined) {
         return item.startAmount;
     }
@@ -115,7 +117,7 @@ function amountOf(item) {
 }
 
 function elapsedMs() {
-    const run = storage.data.run;
+    const run = runState;
     if (run.itemStartedAt === null) return 0;
     let end = Date.now();
     if (run.status === "paused") end = run.pausedAt;
@@ -135,7 +137,7 @@ function nextItem(run) {
 
 // Berechnung im Dashboard. Läuft nur im Modus "local".
 function tick() {
-    const run = storage.data.run;
+    const run = runState;
     if (COMMAND_MODE !== "local" || run.status !== "running") {
         showLive();
         return;
@@ -144,7 +146,7 @@ function tick() {
     const item = storage.data.items[run.currentIndex];
     if (!item) {
         run.status = "finished";
-        backend.pushStorage();
+        saveRun();
         return;
     }
 
@@ -173,7 +175,7 @@ function tick() {
     }
 
     if (changed) {
-        backend.pushStorage();
+        saveRun();
     } else {
         showLive();
     }
@@ -187,7 +189,7 @@ function minutesText(ms) {
 }
 
 function showLive() {
-    const run = storage.data.run;
+    const run = runState;
     const item = storage.data.items[run.currentIndex];
 
     $("#status").text("Status: " + run.status);
@@ -254,7 +256,7 @@ function commandResultReceived(message) {
 }
 
 function runCommandLocally(command) {
-    const run = storage.data.run;
+    const run = runState;
     const now = Date.now();
 
     if (command.type === "start") {
@@ -275,7 +277,7 @@ function runCommandLocally(command) {
     } else if (command.type === "skip" && (run.status === "running" || run.status === "paused")) {
         nextItem(run);
     } else if (command.type === "reset") {
-        storage.data.run = {
+        runState = {
             status: "stopped",
             currentIndex: 0,
             itemStartedAt: null,
@@ -288,11 +290,11 @@ function runCommandLocally(command) {
     } else {
         return;
     }
-    backend.pushStorage();
+    saveRun();
 }
 
 function start() {
-    const status = storage.data.run.status;
+    const status = runState.status;
     if (status === "paused") {
         sendCommand("resume");
     } else if (status === "finished") {
@@ -316,17 +318,34 @@ function reset() {
     sendCommand("reset");
 }
 
-function currentViewers() {
-    if (storage.data.simulation.enabled) {
-        return storage.data.simulation.viewerCount;
+function runReceived(event) {
+    if (event.uuid !== RUN_UUID) return;
+    if (event.data === null) {
+        if (COMMAND_MODE === "local") saveRun();
+        return;
     }
-    return storage.data.run.lastViewerCount;
+    const value = JSON.parse(event.data);
+    runState = value && value.run ? value.run : emptyRun();
+    storageChanged();
+}
+
+function saveRun() {
+    backend.sendObject("/app/store", { uuid: RUN_UUID, data: JSON.stringify({ run: runState }) });
+}
+
+function currentViewers() {
+    if (simulation.enabled) {
+        return simulation.viewerCount;
+    }
+    return runState.lastViewerCount;
 }
 
 $(() => {
     storage = new AccumulationStorage(storageChanged);
     backend = new Backend((connected) => {
         connected.subscribe("/topic/object", commandResultReceived);
+        connected.stompClient.subscribe("/topic/store", (frame) => runReceived(JSON.parse(frame.body)));
+        connected.sendStr("/app/loadFromStorage", RUN_UUID);
     }, storage);
     $("#addItem").click(addItem);
     $("#start").click(start);
@@ -334,13 +353,13 @@ $(() => {
     $("#skip").click(skip);
     $("#reset").click(reset);
     $("#simEnabled").on("change", () => {
-        storage.data.simulation.enabled = $("#simEnabled").prop("checked");
-        backend.pushStorage();
+        simulation.enabled = $("#simEnabled").prop("checked");
+        showLive();
     });
 
     $("#simViewers").on("change", () => {
-        storage.data.simulation.viewerCount = Number($("#simViewers").val());
-        backend.pushStorage();
+        simulation.viewerCount = Number($("#simViewers").val());
+        showLive();
     });
 
     setInterval(tick, 1000);
