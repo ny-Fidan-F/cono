@@ -9,13 +9,16 @@ const COMMAND_TIMEOUT_MS = 5000;
 const pendingCommands = new Map();
 
 
-// Gültige Werte laut Projektinfo (gleiche Grenzen wie im Plugin-Kern).
+function hasMaxOneDecimal(v) {
+    return Math.abs(v * 10 - Math.round(v * 10)) < 1e-9;
+}
+
 const RULES = {
-    durationMin: (v) => Number.isFinite(v) && v > 0,
+    durationMin: (v) => Number.isFinite(v) && v > 0 && hasMaxOneDecimal(v),
     sampleCount: (v) => Number.isInteger(v) && v > 0,
-    startAmount: (v) => Number.isFinite(v) && v >= 0,
-    baseRate: (v) => Number.isFinite(v) && v >= 1,
-    viewerDivisor: (v) => Number.isFinite(v) && v > 0 && v <= 1
+    startAmount: (v) => Number.isFinite(v) && v >= 0 && hasMaxOneDecimal(v),
+    baseRate: (v) => Number.isFinite(v) && v >= 1 && hasMaxOneDecimal(v),
+    viewerDivisor: (v) => Number.isFinite(v) && v > 0 && v <= 1 && hasMaxOneDecimal(v)
 };
 
 function storageChanged() {
@@ -64,7 +67,6 @@ function storageChanged() {
     showLive();
 }
 
-// Input für ein Zahlenfeld. Ungültige Werte werden rot markiert und nicht gespeichert.
 function numberInput(item, field) {
     const input = $("<input>").val(item[field]);
     input.on("change", () => {
@@ -82,8 +84,7 @@ function numberInput(item, field) {
     return input;
 }
 
-// Alte Items mit sampleEveryMin auf sampleCount umstellen.
-// Gibt true zurück, wenn etwas geändert wurde.
+// Alte Items mit sampleEveryMin auf sampleCount umstellen. Gibt true zurück, wenn etwas geändert wurde.
 function migrateItems() {
     let changed = false;
     storage.data.items.forEach((item) => {
